@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Better_Senpai</title>
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        background: black;
+        color: #0ff;
+        font-family: 'Comic Sans MS', cursive, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        flex-direction: column;
+        text-align: center;
+    }
+    h1 {
+        font-size: 2.5rem;
+        text-shadow: 0 0 10px #0ff, 0 0 20px #0ff, 0 0 40px #0ff;
+        animation: glow 1.5s infinite alternate;
+    }
+    p {
+        font-size: 1.2rem;
+        color: #fff;
+        text-shadow: 0 0 5px #0ff;
+        margin-bottom: 20px;
+    }
+    @keyframes glow {
+        from { text-shadow: 0 0 10px #0ff, 0 0 20px #0ff; }
+        to { text-shadow: 0 0 20px #0ff, 0 0 40px #0ff; }
+    }
+    #content {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+    #openBtn {
+        padding: 15px 30px;
+        font-size: 1.5rem;
+        color: #0ff;
+        background: transparent;
+        border: 2px solid #0ff;
+        border-radius: 10px;
+        cursor: pointer;
+        text-shadow: 0 0 10px #0ff;
+        box-shadow: 0 0 15px #0ff;
+        transition: 0.3s;
+    }
+    #openBtn:hover {
+        background: #0ff;
+        color: black;
+    }
+    .candle-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 20px;
+    }
+    .candle {
+        position: relative;
+        width: 20px;
+        height: 100px;
+        background: linear-gradient(to bottom, #ff5e5e, #b80000);
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+        animation: candleGlow 2s ease-in-out infinite alternate;
+    }
+    .flame {
+        position: absolute;
+        top: -30px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 30px;
+        background: radial-gradient(circle, #ff0 0%, #ff8000 70%, transparent 80%);
+        border-radius: 50%;
+        animation: flicker 0.2s infinite alternate;
+    }
+    @keyframes flicker {
+        from { transform: translateX(-50%) scale(1); opacity: 1; }
+        to { transform: translateX(-50%) scale(1.1); opacity: 0.8; }
+    }
+    @keyframes candleGlow {
+        from { box-shadow: 0 0 15px red; }
+        to { box-shadow: 0 0 30px orange; }
+    }
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: -1;
+    }
+</style>
+</head>
+<body>
+
+<div id="intro">
+    <button id="openBtn">OPEN</button>
+</div>
+
+<div id="content">
+    <h1>Happy Birthday, Better_Senpai!</h1>
+    <p>Wishing you a day filled with love, joy, and unforgettable moments.</p>
+    <div class="candle-container">
+        <div class="candle">
+            <div class="flame"></div>
+        </div>
+    </div>
+</div>
+
+<canvas id="background"></canvas>
+
+<script>
+    const openBtn = document.getElementById("openBtn");
+    const intro = document.getElementById("intro");
+    const content = document.getElementById("content");
+    const canvas = document.getElementById("background");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let balloons = [];
+    let stars = [];
+
+    class Star {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.radius = Math.random() * 2;
+            this.alpha = Math.random();
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${this.alpha})`;
+            ctx.fill();
+        }
+    }
+
+    class Balloon {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = canvas.height + 50;
+            this.radius = 20;
+            this.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            this.speed = 1 + Math.random() * 3;
+        }
+        update() {
+            this.y -= this.speed;
+            if (this.y < -50) this.y = canvas.height + 50;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+        }
+    }
+
+    function initStars() {
+        for (let i = 0; i < 100; i++) {
+            stars.push(new Star());
+        }
+    }
+
+    function initBalloons() {
+        for (let i = 0; i < 20; i++) {
+            balloons.push(new Balloon());
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach(star => star.draw());
+        balloons.forEach(balloon => {
+            balloon.update();
+            balloon.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+
+    openBtn.addEventListener("click", () => {
+        intro.style.display = "none";
+        content.style.display = "flex";
+        initStars();
+        initBalloons();
+        animate();
+    });
+
+    window.addEventListener("resize", () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+
+</body>
+</html>
